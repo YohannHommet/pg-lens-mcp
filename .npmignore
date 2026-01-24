@@ -1,0 +1,31 @@
+# Source files (only publish compiled dist/)
+src/
+tsconfig.json
+
+# Development
+.env
+.env.example
+*.log
+*.tsbuildinfo
+
+# Documentation (keep README.md, LICENSE, CHANGELOG.md)
+REFACTORING_SUMMARY.md
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+coverage/
+.nyc_output/
+
+# OS
+.DS_Store
+Thumbs.db
