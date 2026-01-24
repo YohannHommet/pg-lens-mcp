@@ -17,13 +17,15 @@
 
 ## ✨ Features
 
-**Read-Only by Design** — All queries execute in database-enforced READ ONLY transactions  
-**Full Schema Discovery** — Explore schemas, tables, columns, indexes, and relationships  
-**Query Performance Analysis** — Built-in EXPLAIN and EXPLAIN ANALYZE for optimization  
-**SQL-Injection Safe** — Structured filters with parameterized queries  
-**Token-Optimized Output** — Markdown table formatting reduces AI token usage by ~40-60%  
-**8 Powerful Tools** — Complete toolkit for database exploration and analysis  
-**Production-Ready** — Configurable connection pooling with timeouts and health checks  
+| Feature | Description |
+|---------|-------------|
+| **Read-Only by Design** | All queries execute in database-enforced READ ONLY transactions |
+| **Full Schema Discovery** | Explore schemas, tables, columns, indexes, and relationships |
+| **Query Performance Analysis** | Built-in EXPLAIN and EXPLAIN ANALYZE for optimization |
+| **SQL-Injection Safe** | Structured filters with parameterized queries |
+| **Token-Optimized Output** | Markdown table formatting reduces AI token usage by ~40-60% |
+| **8 Powerful Tools** | Complete toolkit for database exploration and analysis |
+| **Production-Ready** | Configurable connection pooling with timeouts and health checks |  
 
 ---
 
