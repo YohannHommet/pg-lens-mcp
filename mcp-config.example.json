@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "node",
+      "args": ["/home/yohann/Lab/MCP/postgres-server/dist/index.js"],
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_DATABASE": "your_database",
+        "DB_USERNAME": "your_username",
+        "DB_PASSWORD": "your_password",
+        "DB_SCHEMA": "public"
+      }
+    }
+  }
+}
