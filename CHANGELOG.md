@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-01-24
+
+### Added
+- Initial release of pg-lens-mcp
+- **8 database exploration tools**:
+  - `list_schemas` - List all non-system schemas
+  - `list_tables` - List tables in a schema
+  - `search_column` - Find tables containing a column pattern
+  - `get_table_info` - Get comprehensive table schema with columns, indexes, and relationships
+  - `get_table_data` - Query table data with structured filters and pagination
+  - `execute_query` - Execute custom read-only SQL queries
+  - `explain_query` - Get query execution plans without running queries
+  - `explain_analyze` - Profile actual query performance with timing
+- **Security features**:
+  - Database-enforced READ ONLY transactions (not keyword-based)
+  - SQL injection protection via parameterized queries
+  - Structured filters instead of raw WHERE clauses
+  - 30-second query timeout to prevent hanging queries
+- **Production-ready infrastructure**:
+  - Configurable connection pooling with max connections, idle timeout, and connection timeout
+  - Health check on startup with clear error messages
+  - Graceful shutdown handlers for SIGINT/SIGTERM
+- **Developer experience**:
+  - Token-optimized markdown table output (~40-60% reduction)
+  - Comprehensive documentation with examples
+  - Support for npx, Docker, and direct Node.js usage
+  - TypeScript with strict mode enabled
+  - Modular architecture (13 focused files)
+
+### Security
+- All queries run in PostgreSQL's READ ONLY transaction mode
+- Structured filters prevent SQL injection in WHERE clauses
+- Input validation at multiple layers
+- Connection timeouts prevent resource exhaustion
+
+[1.0.0]: https://github.com/yourusername/pg-lens-mcp/releases/tag/v1.0.0
