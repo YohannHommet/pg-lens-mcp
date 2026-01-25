@@ -1,6 +1,6 @@
 {
   "name": "pg-lens-mcp",
-  "version": "1.0.0",
+  "version": "0.1.0-alpha",
   "description": "Secure PostgreSQL integration for AI assistants via Model Context Protocol",
   "type": "module",
   "main": "dist/index.js",
@@ -24,16 +24,16 @@
     "sql",
     "read-only"
   ],
-  "author": "Yohann",
+  "author": "Yohann Hommet <yohann.hommet@outlook.fr>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YhannHommet/pg-lens-mcp.git"
+    "url": "https://github.com/YohannHommet/pg-lens-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/YhannHommet/pg-lens-mcp/issues"
+    "url": "https://github.com/YohannHommet/pg-lens-mcp/issues"
   },
-  "homepage": "https://github.com/YhannHommet/pg-lens-mcp#readme",
+  "homepage": "https://github.com/YohannHommet/pg-lens-mcp#readme",
   "engines": {
     "node": ">=18.0.0"
   },
