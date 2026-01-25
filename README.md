@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐘 PG Lens MCP Server
+# PG Lens MCP Server
 
 **Securely connect AI assistants to your PostgreSQL databases**
 
