@@ -4,7 +4,7 @@
 
 **Securely connect AI assistants to your PostgreSQL databases**
 
-![Version](https://img.shields.io/badge/version-0.1.0--alpha-blue?style=for-the-badge)
+![Version](https://img.shields.io/npm/v/pg-lens-mcp?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
 ![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?style=for-the-badge)
@@ -47,7 +47,7 @@ The server acts as a secure bridge between AI assistants and your PostgreSQL dat
 ## 📦 Installation
 
 ```bash
-git clone https://github.com/YhannHommet/pg-lens-mcp.git
+git clone https://github.com/YohannHommet/pg-lens-mcp.git
 cd pg-lens-mcp
 npm install
 npm run build
