@@ -1,6 +1,6 @@
 {
   "name": "pg-lens-mcp",
-  "version": "0.1.0-alpha",
+  "version": "0.1.0",
   "description": "Secure PostgreSQL integration for AI assistants via Model Context Protocol",
   "type": "module",
   "main": "dist/index.js",
