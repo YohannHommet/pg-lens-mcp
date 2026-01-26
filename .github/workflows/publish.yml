@@ -84,11 +84,15 @@ jobs:
       
       - name: Publish to npm
         run: |
-          if [[ "${{ github.event.release.prerelease }}" == "true" ]]; then
-            echo "📦 Publishing as alpha/beta release..."
+          VERSION=$(node -p "require('./package.json').version")
+          echo "📋 Package version: $VERSION"
+          
+          # Check if version contains alpha/beta/rc (prerelease identifiers)
+          if [[ "$VERSION" =~ (alpha|beta|rc) ]] || [[ "${{ github.event.release.prerelease }}" == "true" ]]; then
+            echo "📦 Publishing as prerelease (alpha tag)..."
             npm publish --tag alpha --provenance --access public
           else
-            echo "📦 Publishing as stable release..."
+            echo "📦 Publishing as stable release (latest tag)..."
             npm publish --provenance --access public
           fi
         env:
@@ -96,8 +100,10 @@ jobs:
       
       - name: Summary
         run: |
+          VERSION=$(node -p "require('./package.json').version")
           echo "## 🎉 Published to npm" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Package:** pg-lens-mcp" >> $GITHUB_STEP_SUMMARY
-          echo "**Version:** ${{ github.event.release.tag_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Version:** $VERSION" >> $GITHUB_STEP_SUMMARY
+          echo "**Tag:** ${{ github.event.release.tag_name }}" >> $GITHUB_STEP_SUMMARY
           echo "**Prerelease:** ${{ github.event.release.prerelease }}" >> $GITHUB_STEP_SUMMARY

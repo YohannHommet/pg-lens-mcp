@@ -7,6 +7,8 @@ tsconfig.json
 .env.example
 *.log
 *.tsbuildinfo
+eslint.config.js
+vitest.config.ts
 
 # Git
 .git/
@@ -22,7 +24,15 @@ tsconfig.json
 # Testing
 coverage/
 .nyc_output/
+**/*.test.js
+**/*.test.d.ts
+
+# Documentation (internal only)
+docs/
 
 # OS
 .DS_Store
 Thumbs.db
+
+# GitHub
+.github/
