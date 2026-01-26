@@ -6,10 +6,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
+import type { Queryable } from "../db/pool.js";
 import { config } from "../config.js";
 import { formatSuccess, formatError } from "../utils/response.js";
 
-export function registerListTablesTool(server: McpServer): void {
+export function registerListTablesTool(server: McpServer, db: Queryable = pool): void {
     server.tool(
         "list_tables",
         "List all tables in the database. Optionally filter by schema.",
@@ -33,7 +34,7 @@ export function registerListTablesTool(server: McpServer): void {
       `;
 
             try {
-                const result = await pool.query(query, [targetSchema]);
+                const result = await db.query(query, [targetSchema]);
                 return formatSuccess(result.rows, { asTable: true });
             } catch (error) {
                 return formatError(error);

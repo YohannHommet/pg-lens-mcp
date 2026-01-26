@@ -3,6 +3,8 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Queryable } from "./db/pool.js";
+import { pool } from "./db/pool.js";
 import { registerListTablesTool } from "./tools/list-tables.js";
 import { registerListSchemasTool } from "./tools/list-schemas.js";
 import { registerSearchColumnTool } from "./tools/search-column.js";
@@ -15,21 +17,21 @@ import { registerExplainAnalyzeTool } from "./tools/explain-analyze.js";
 /**
  * Create and configure the MCP server with all tools
  */
-export function createServer(): McpServer {
+export function createServer(db: Queryable = pool): McpServer {
     const server = new McpServer({
         name: "postgres-server",
         version: "1.0.0",
     });
 
     // Register all tools
-    registerListSchemasTool(server);
-    registerListTablesTool(server);
-    registerSearchColumnTool(server);
-    registerGetTableInfoTool(server);
-    registerGetTableDataTool(server);
-    registerExecuteQueryTool(server);
-    registerExplainQueryTool(server);
-    registerExplainAnalyzeTool(server);
+    registerListSchemasTool(server, db);
+    registerListTablesTool(server, db);
+    registerSearchColumnTool(server, db);
+    registerGetTableInfoTool(server, db);
+    registerGetTableDataTool(server, db);
+    registerExecuteQueryTool(server, db);
+    registerExplainQueryTool(server, db);
+    registerExplainAnalyzeTool(server, db);
 
     return server;
 }

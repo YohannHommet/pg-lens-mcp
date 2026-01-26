@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { formatQueryResult, formatError, formatTableAsMarkdown } from './response.js';
+import { formatQueryResult, formatError, formatTableAsMarkdown, formatMeta, formatSuccess } from './response.js';
 
 describe('formatTableAsMarkdown', () => {
     it('should format an empty array', () => {
@@ -34,6 +34,71 @@ describe('formatTableAsMarkdown', () => {
 
         expect(result).toContain('NULL');
     });
+
+    it('should handle object values by stringifying', () => {
+        const rows = [
+            { id: 1, data: { nested: 'value' } },
+        ];
+
+        const result = formatTableAsMarkdown(rows);
+
+        expect(result).toContain('{"nested":"value"}');
+    });
+});
+
+describe('formatMeta', () => {
+    it('should format metadata as key-value pairs', () => {
+        const data = { schema: 'public', table: 'users' };
+
+        const result = formatMeta(data);
+
+        expect(result).toContain('**schema**: "public"');
+        expect(result).toContain('**table**: "users"');
+    });
+
+    it('should handle complex values', () => {
+        const data = { count: 100, columns: ['id', 'name'] };
+
+        const result = formatMeta(data);
+
+        expect(result).toContain('**count**: 100');
+        expect(result).toContain('**columns**:');
+    });
+});
+
+describe('formatSuccess', () => {
+    it('should format data as JSON by default', () => {
+        const data = { id: 1, name: 'Test' };
+
+        const result = formatSuccess(data);
+
+        expect(result.content[0].text).toContain('"id": 1');
+        expect(result.content[0].text).toContain('"name": "Test"');
+    });
+
+    it('should format array as table when asTable is true', () => {
+        const data = [{ id: 1, name: 'Alice' }];
+
+        const result = formatSuccess(data, { asTable: true });
+
+        expect(result.content[0].text).toContain('| id | name |');
+    });
+
+    it('should format object as meta when asMeta is true', () => {
+        const data = { schema: 'public' };
+
+        const result = formatSuccess(data, { asMeta: true });
+
+        expect(result.content[0].text).toContain('**schema**: "public"');
+    });
+
+    it('should return JSON when asTable is true but data is not an array', () => {
+        const data = { id: 1 };
+
+        const result = formatSuccess(data, { asTable: true });
+
+        expect(result.content[0].text).toContain('"id": 1');
+    });
 });
 
 describe('formatQueryResult', () => {
@@ -56,6 +121,13 @@ describe('formatQueryResult', () => {
         });
 
         expect(result.content[0].text).toContain('100');
+    });
+
+    it('should format without metadata', () => {
+        const rows = [{ id: 1 }];
+        const result = formatQueryResult(rows);
+
+        expect(result.content[0].text).not.toContain('Query Result');
     });
 });
 

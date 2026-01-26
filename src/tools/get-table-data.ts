@@ -6,6 +6,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
+import type { Queryable } from "../db/pool.js";
 import { config } from "../config.js";
 import { buildSelectQuery, buildCountQuery, type Filter } from "../db/queries.js";
 import { formatQueryResult, formatError } from "../utils/response.js";
@@ -28,7 +29,7 @@ const FilterSchema = z.object({
         .describe("Value to compare (not needed for IS NULL/IS NOT NULL)"),
 });
 
-export function registerGetTableDataTool(server: McpServer): void {
+export function registerGetTableDataTool(server: McpServer, db: Queryable = pool): void {
     server.tool(
         "get_table_data",
         "Retrieve data from a table with optional structured filtering and pagination.",
@@ -82,7 +83,7 @@ export function registerGetTableDataTool(server: McpServer): void {
             try {
                 // Validate table exists
                 const tableExists = await validateTableExists(
-                    pool,
+                    db,
                     targetSchema,
                     table_name
                 );
@@ -95,7 +96,7 @@ export function registerGetTableDataTool(server: McpServer): void {
                 // Validate columns if specified
                 if (columns && columns.length > 0) {
                     const validation = await validateColumns(
-                        pool,
+                        db,
                         targetSchema,
                         table_name,
                         columns
@@ -127,8 +128,8 @@ export function registerGetTableDataTool(server: McpServer): void {
 
                 // Execute queries in parallel
                 const [dataResult, countResult] = await Promise.all([
-                    pool.query(query, params),
-                    pool.query(countQuery, countParams),
+                    db.query(query, params),
+                    db.query(countQuery, countParams),
                 ]);
 
                 return formatQueryResult(dataResult.rows, {
