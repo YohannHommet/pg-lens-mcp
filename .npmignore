@@ -8,9 +8,6 @@ tsconfig.json
 *.log
 *.tsbuildinfo
 
-# Documentation (keep README.md, LICENSE, CHANGELOG.md)
-REFACTORING_SUMMARY.md
-
 # Git
 .git/
 .gitignore

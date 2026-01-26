@@ -388,21 +388,6 @@ All user inputs are properly parameterized, eliminating SQL injection vectors.
 
 ---
 
-## 🚀 Development
-
-```bash
-# Run in development mode with auto-reload
-npm run dev
-
-# Build for production
-npm run build
-
-# Run production build
-npm start
-```
-
----
-
 ## 🧪 Testing the Server
 
 ### Quick Test
