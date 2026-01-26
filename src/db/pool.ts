@@ -22,6 +22,23 @@ export const pool = new Pool({
 });
 
 /**
+ * Interface for database query capabilities
+ * Allows mocking the pool handling
+ */
+export interface Queryable {
+    query(text: string, params?: unknown[]): Promise<pg.QueryResult>;
+    connect(): Promise<pg.PoolClient>;
+}
+
+/**
+ * Interface for the pool client
+ */
+export interface PoolClient extends Queryable {
+    release(): void;
+    query(text: string, params?: unknown[]): Promise<pg.QueryResult>;
+}
+
+/**
  * Verify database connection is working
  * @throws Error if connection fails
  */
@@ -54,9 +71,10 @@ export async function shutdown(): Promise<void> {
  */
 export async function executeReadOnly<T extends pg.QueryResultRow = pg.QueryResultRow>(
     query: string,
-    params?: unknown[]
+    params: unknown[] = [],
+    db: Queryable = pool
 ): Promise<pg.QueryResult<T>> {
-    const client = await pool.connect();
+    const client = await db.connect();
     try {
         // Set query timeout to prevent long-running queries
         await client.query("SET statement_timeout = 30000"); // 30 seconds
@@ -68,6 +86,9 @@ export async function executeReadOnly<T extends pg.QueryResultRow = pg.QueryResu
         await client.query("ROLLBACK");
         throw error;
     } finally {
-        client.release();
+        // Only release if it's a PoolClient (Queryable doesn't strictly have release, but PoolClient does)
+        if ('release' in client && typeof (client as unknown as PoolClient).release === 'function') {
+            (client as unknown as PoolClient).release();
+        }
     }
 }

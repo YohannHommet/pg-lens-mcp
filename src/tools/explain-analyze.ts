@@ -6,9 +6,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { executeReadOnly } from "../db/pool.js";
+import type { Queryable } from "../db/pool.js";
 import { formatSuccess, formatError } from "../utils/response.js";
 
-export function registerExplainAnalyzeTool(server: McpServer): void {
+export function registerExplainAnalyzeTool(server: McpServer, db?: Queryable): void {
     server.tool(
         "explain_analyze",
         "Execute a query with EXPLAIN ANALYZE to get actual timing and row statistics. ⚠️ WARNING: This actually executes the query, so it may be slow on large tables.",
@@ -49,7 +50,7 @@ export function registerExplainAnalyzeTool(server: McpServer): void {
                 const explainQuery = `EXPLAIN (${options.join(", ")}) ${query}`;
 
                 // Execute in READ ONLY transaction - query runs but can't modify data
-                const result = await executeReadOnly(explainQuery);
+                const result = await executeReadOnly(explainQuery, [], db);
 
                 // For JSON format, parse and format nicely
                 if (format === "json" && result.rows.length > 0) {

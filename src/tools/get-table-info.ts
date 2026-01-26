@@ -6,25 +6,26 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
+import type { Queryable } from "../db/pool.js";
 import { config } from "../config.js";
 import { formatSuccess, formatError } from "../utils/response.js";
 
-export function registerGetTableInfoTool(server: McpServer): void {
-    server.tool(
-        "get_table_info",
-        "Get detailed information about a table including columns, data types, and constraints.",
-        {
-            table_name: z.string().describe("Name of the table to inspect"),
-            schema: z
-                .string()
-                .optional()
-                .describe("Schema name (default: public)"),
-        },
-        async ({ table_name, schema }) => {
-            const targetSchema = schema || config.schema;
+export function registerGetTableInfoTool(server: McpServer, db: Queryable = pool): void {
+  server.tool(
+    "get_table_info",
+    "Get detailed information about a table including columns, data types, and constraints.",
+    {
+      table_name: z.string().describe("Name of the table to inspect"),
+      schema: z
+        .string()
+        .optional()
+        .describe("Schema name (default: public)"),
+    },
+    async ({ table_name, schema }) => {
+      const targetSchema = schema || config.schema;
 
-            // Get column information
-            const columnsQuery = `
+      // Get column information
+      const columnsQuery = `
         SELECT
           c.column_name,
           c.data_type,
@@ -40,8 +41,8 @@ export function registerGetTableInfoTool(server: McpServer): void {
         ORDER BY c.ordinal_position
       `;
 
-            // Get primary key information
-            const pkQuery = `
+      // Get primary key information
+      const pkQuery = `
         SELECT
           kcu.column_name
         FROM information_schema.table_constraints tc
@@ -53,8 +54,8 @@ export function registerGetTableInfoTool(server: McpServer): void {
           AND tc.constraint_type = 'PRIMARY KEY'
       `;
 
-            // Get foreign key information
-            const fkQuery = `
+      // Get foreign key information
+      const fkQuery = `
         SELECT
           kcu.column_name,
           ccu.table_name AS foreign_table,
@@ -71,8 +72,8 @@ export function registerGetTableInfoTool(server: McpServer): void {
           AND tc.constraint_type = 'FOREIGN KEY'
       `;
 
-            // Get indexes
-            const indexQuery = `
+      // Get indexes
+      const indexQuery = `
         SELECT
           i.relname AS index_name,
           a.attname AS column_name,
@@ -88,75 +89,75 @@ export function registerGetTableInfoTool(server: McpServer): void {
         ORDER BY i.relname, a.attnum
       `;
 
-            try {
-                const [columnsResult, pkResult, fkResult, indexResult] =
-                    await Promise.all([
-                        pool.query(columnsQuery, [targetSchema, table_name]),
-                        pool.query(pkQuery, [targetSchema, table_name]),
-                        pool.query(fkQuery, [targetSchema, table_name]),
-                        pool.query(indexQuery, [targetSchema, table_name]),
-                    ]);
+      try {
+        const [columnsResult, pkResult, fkResult, indexResult] =
+          await Promise.all([
+            db.query(columnsQuery, [targetSchema, table_name]),
+            db.query(pkQuery, [targetSchema, table_name]),
+            db.query(fkQuery, [targetSchema, table_name]),
+            db.query(indexQuery, [targetSchema, table_name]),
+          ]);
 
-                const primaryKeys = pkResult.rows.map((row) => row.column_name);
-                const foreignKeys = fkResult.rows.reduce(
-                    (acc, row) => {
-                        acc[row.column_name] = {
-                            references: `${row.foreign_table}.${row.foreign_column}`,
-                        };
-                        return acc;
-                    },
-                    {} as Record<string, { references: string }>
-                );
+        const primaryKeys = pkResult.rows.map((row) => row.column_name);
+        const foreignKeys = fkResult.rows.reduce(
+          (acc, row) => {
+            acc[row.column_name] = {
+              references: `${row.foreign_table}.${row.foreign_column}`,
+            };
+            return acc;
+          },
+          {} as Record<string, { references: string }>
+        );
 
-                const columns = columnsResult.rows.map((row) => ({
-                    name: row.column_name,
-                    type: row.data_type,
-                    udtName: row.udt_name,
-                    maxLength: row.character_maximum_length,
-                    precision: row.numeric_precision,
-                    scale: row.numeric_scale,
-                    nullable: row.is_nullable === "YES",
-                    default: row.column_default,
-                    isPrimaryKey: primaryKeys.includes(row.column_name),
-                    foreignKey: foreignKeys[row.column_name] || null,
-                }));
+        const columns = columnsResult.rows.map((row) => ({
+          name: row.column_name,
+          type: row.data_type,
+          udtName: row.udt_name,
+          maxLength: row.character_maximum_length,
+          precision: row.numeric_precision,
+          scale: row.numeric_scale,
+          nullable: row.is_nullable === "YES",
+          default: row.column_default,
+          isPrimaryKey: primaryKeys.includes(row.column_name),
+          foreignKey: foreignKeys[row.column_name] || null,
+        }));
 
-                // Group indexes
-                const indexes = indexResult.rows.reduce(
-                    (acc, row) => {
-                        if (!acc[row.index_name]) {
-                            acc[row.index_name] = {
-                                name: row.index_name,
-                                columns: [],
-                                isUnique: row.is_unique,
-                                isPrimary: row.is_primary,
-                            };
-                        }
-                        acc[row.index_name].columns.push(row.column_name);
-                        return acc;
-                    },
-                    {} as Record<
-                        string,
-                        {
-                            name: string;
-                            columns: string[];
-                            isUnique: boolean;
-                            isPrimary: boolean;
-                        }
-                    >
-                );
-
-                const tableInfo = {
-                    schema: targetSchema,
-                    table: table_name,
-                    columns,
-                    indexes: Object.values(indexes),
-                };
-
-                return formatSuccess(tableInfo);
-            } catch (error) {
-                return formatError(error);
+        // Group indexes
+        const indexes = indexResult.rows.reduce(
+          (acc, row) => {
+            if (!acc[row.index_name]) {
+              acc[row.index_name] = {
+                name: row.index_name,
+                columns: [],
+                isUnique: row.is_unique,
+                isPrimary: row.is_primary,
+              };
             }
-        }
-    );
+            acc[row.index_name].columns.push(row.column_name);
+            return acc;
+          },
+          {} as Record<
+            string,
+            {
+              name: string;
+              columns: string[];
+              isUnique: boolean;
+              isPrimary: boolean;
+            }
+          >
+        );
+
+        const tableInfo = {
+          schema: targetSchema,
+          table: table_name,
+          columns,
+          indexes: Object.values(indexes),
+        };
+
+        return formatSuccess(tableInfo);
+      } catch (error) {
+        return formatError(error);
+      }
+    }
+  );
 }

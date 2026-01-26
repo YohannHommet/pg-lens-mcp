@@ -2,7 +2,7 @@
  * Validation utilities for database identifiers and inputs
  */
 
-import type { Pool } from "pg";
+import type { Queryable } from "../db/pool.js";
 
 /**
  * Basic identifier validation for table/column names
@@ -15,7 +15,7 @@ export const IDENTIFIER_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
  * Validate that a table exists in the specified schema
  */
 export async function validateTableExists(
-    pool: Pool,
+    pool: Queryable,
     schema: string,
     tableName: string
 ): Promise<boolean> {
@@ -31,7 +31,7 @@ export async function validateTableExists(
  * Validate that a schema exists
  */
 export async function validateSchemaExists(
-    pool: Pool,
+    pool: Queryable,
     schema: string
 ): Promise<boolean> {
     const result = await pool.query(
@@ -45,7 +45,7 @@ export async function validateSchemaExists(
  * Validate column names against a table
  */
 export async function validateColumns(
-    pool: Pool,
+    pool: Queryable,
     schema: string,
     tableName: string,
     columns: string[]
